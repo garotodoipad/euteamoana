@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nosso Álbum 💕</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    /* --------- GERAL / FUNDO RETRÔ --------- */
+    :root{
+      --rosa: #ff99cc;
+      --rosa-strong:#ff66b2;
+      --glow: rgba(255, 102, 178, .8);
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      background: url('fundo-estrela.gif') repeat;
+      font-family: "Comic Sans MS", Arial, sans-serif;
+      color: #ffccff;
+      text-align: center;
+      margin: 0;
+    }
+
+    /* âncora topo */
+    #topo { position: absolute; top: 0; }
+
+    h1 {
+      font-size: 36px;
+      margin: 18px 0 8px;
+      text-shadow: 0 0 6px var(--glow);
+      animation: pisca 1s infinite alternate;
+    }
+    @keyframes pisca { from { opacity:.86 } to { opacity:1 } }
+
+    /* --------- TELA INICIAL: BAÚ ---------- */
+    .tela-inicial{
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(ellipse at center, rgba(0,0,0,.4), rgba(0,0,0,.85)),
+        url('fundo-estrela.gif') repeat;
+      display: grid;
+      place-items: center;
+      transition: opacity .7s ease, visibility .7s ease;
+    }
+    .tela-inicial.oculta{
+      opacity: 0;
+      visibility: hidden;
+    }
+    .bau-wrap{
+      display: inline-block;
+      text-align: center;
+      cursor: pointer;
+      filter: drop-shadow(0 0 24px var(--glow));
+      transform-style: preserve-3d;
+      perspective: 1000px;
+    }
+    .bau{
+      width: clamp(200px, 40vw, 360px);
+      user-select: none;
+      transition: transform .6s ease;
+    }
+    .bau-wrap:hover .bau{
+      transform: rotateY(15deg) scale(var(--aero-hover));
+    }
+    .dica{
+      margin-top: 12px;
+      font-size: 16px;
+      color: #ffe6f6;
+      text-shadow: 0 0 12px var(--glow);
+      animation: pulsa 1.2s infinite alternate;
+    }
+    @keyframes pulsa { 0%{ transform: translateY(0)} 50%{ transform: translateY(-4px)} 100%{ transform: translateY(0)} }
+    .abrindo{
+      animation: brilhoBau 1s ease forwards;
+    }
+    @keyframes brilhoBau{
+      0%{ transform: scale(1) rotateY(0deg); filter: drop-shadow(0 0 0 var(--glow)); }
+      50%{ transform: scale(1.12) rotateY(180deg); filter: drop-shadow(0 0 36px var(--glow)); }
+      100%{ transform: scale(1) rotateY(360deg); filter: drop-shadow(0 0 12px var(--glow)); }
+    }
+
+    /* --------- CABEÇALHO E MARQUEE --------- */
+    .barra-topo{
+      background: rgba(255,182,193,.25);
+      border-bottom: 3px solid var(--rosa);
+      box-shadow: 0 4px 12px rgba(255,182,193,.35);
+      padding: 12px 0;
+      backdrop-filter: blur(6px);
+    }
+    marquee{
+      color: #ffd1e6;
+      font-style: italic;
+      font-weight: bold;
+    }
+
+    /* --------- VÍDEO NO TOPO --------- */
+    .video-box{
+      width: min(900px, 92vw);
+      margin: 26px auto 18px;
+      background: rgba(255,182,193,.15);
+      border: 4px ridge var(--rosa-strong);
+      padding: 12px;
+      box-shadow: 0 0 24px var(--glow);
+      border-radius: 18px;
+    }
+    .video-box h2{
+      margin: 6px 0 12px;
+      color: #fff;
+      text-shadow: 0 0 12px var(--glow);
+    }
+    video{
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+      box-shadow: 0 0 24px var(--glow);
+    }
+
+    /* --------- VÍDEO NO TOPO --------- */
+    .video-box{
+      width: min(900px, 92vw);
+      margin: 26px auto 18px;
+      background: rgba(0,0,0,.65);
+      border: 5px ridge var(--rosa);
+      padding: 10px;
+      box-shadow: 0 0 18px var(--glow);
+    }
+    .video-box h2{
+      margin: 6px 0 12px;
+      color: #ffd1e6;
+      text-shadow: 0 0 6px var(--glow);
+    }
+    video{
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+    }
+
+    /* --------- POLAROID ESPALHADAS NA PAREDE --------- */
+    .polaroid-spread{
+      position: relative;
+      width: 100%;
+      min-height: 800px;
+      margin: 50px 0;
+    }
+    .polaroid-spread .polaroid{
+      position: absolute;
+      width: 160px;
+      background: #fff;
+      padding: 10px 10px 28px;
+      border: 1px solid #e7e7e7;
+      box-shadow: 0 6px 18px rgba(0,0,0,.55);
+      transform-origin: 50% 10%;
+      transition: transform 0.3s ease, z-index 0.3s ease;
+      cursor: grab;
+      touch-action: none; /* importante para touch drag */
+      user-select: none;
+    }
+    .polaroid-spread .polaroid img{
+      width: 100%;
+      display: block;
+    }
+    .polaroid-spread .polaroid:hover{
+      transform: scale(1.08) rotate(0deg);
+      z-index: 20;
+      box-shadow: 0 12px 28px rgba(0,0,0,.65);
+    }
+
+    /* --------- LIGHTBOX --------- */
+    .lightbox{
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,.92);
+      padding: 40px 12px;
+    }
+    .lightbox:target{ display: block; }
+    .lightbox img{
+      max-width: 92vw;
+      max-height: 82vh;
+      border: 5px solid var(--rosa);
+      box-shadow: 0 0 24px var(--glow);
+      display: block;
+      margin: 0 auto;
+    }
+    .fechar{
+      position: fixed;
+      top: 14px;
+      right: 18px;
+      font-size: 26px;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(0,0,0,.45);
+      padding: 6px 12px;
+      border: 2px solid var(--rosa);
+      border-radius: 8px;
+    }
+
+    /* --------- DECORAÇÃO/GIFs --------- */
+    .decoracao{
+      position: fixed;
+      width: 80px;
+      z-index: 9000;
+      pointer-events: none;
+      filter: drop-shadow(0 0 12px var(--glow));
+    }
+    .decoracao.esq{ top: 18px; left: 10px; }
+    .decoracao.dir{ bottom: 18px; right: 10px; }
+    .decoracao.sup-dir { top: 18px; right: 10px; }
+    .decoracao.inf-esq { bottom: 18px; left: 10px; }
+
+    /* --------- TEXTO AMOR / PARTICULAS / BRILHO --------- */
+    .texto-amor{
+      max-width:800px;
+      margin: 40px auto 80px;
+      padding: 24px 20px;
+      background: linear-gradient(145deg, rgba(255,255,255,.15), rgba(255,255,255,.05));
+      border-radius:18px;
+      box-shadow: 0 0 28px rgba(255,102,178,.35);
+      color: #fff;
+      font-family:"Comic Sans MS", Arial, sans-serif;
+      font-size:18px;
+      line-height:1.8;
+      text-align:left;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+    }
+    .texto-amor p{margin-bottom:18px;}
+
+    .particula {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 182, 193, 0.8);
+      pointer-events: none;
+      animation: particulaAnim 4s linear infinite;
+    }
+    @keyframes particulaAnim {
+      0% {transform: translateY(0) translateX(0) scale(1);}
+      50% {transform: translateY(-80px) translateX(20px) scale(.6);}
+      100% {transform: translateY(0) translateX(-20px) scale(1);}
+    }
+
+    .texto-amor span {
+      display: inline-block;
+      animation: brilhoLetra 1.2s infinite alternate;
+    }
+    @keyframes brilhoLetra {
+      0% { text-shadow: 0 0 2px #ffb6c1, 0 0 4px #ffb6c1; color: #fff;}
+      50% { text-shadow: 0 0 6px #ffb6c1, 0 0 12px #ff66b2; color: #ffd1e6;}
+      100% { text-shadow: 0 0 2px #ffb6c1, 0 0 4px #ffb6c1; color: #fff;}
+    }
+
+    /* --------- TOPO BUTTON --------- */
+    .topo-btn{
+      display: inline-block;
+      margin: 24px auto 32px;
+      color: yellow;
+      font-weight: bold;
+      text-decoration: none;
+      background: var(--rosa-strong);
+      padding: 8px 16px;
+      border-radius: 10px;
+      box-shadow: 0 0 12px var(--glow);
+    }
+
+    /* --------- MOBILE --------- */
+    @media (max-width: 640px){
+      .polaroid-spread .polaroid{ width: 120px; }
+      .video-box{ width: 94vw; }
+    }
+  </style>
+</head>
+<body>
+  <div id="topo"></div>
+
+  <!-- TELA INICIAL (BAÚ) -->
+  <div class="tela-inicial" id="tela-inicial" role="dialog" aria-label="abrir memórias">
+    <div class="bau-wrap" id="abre-bau" role="button" tabindex="0" aria-pressed="false">
+      <img src="bau-fechado.png" class="bau" id="img-bau" alt="clique para abrir" />
+      <div class="dica">clique para abrir a caixa</div>
+    </div>
+  </div>
+
+  <!-- GIFs decorativos -->
+  <img src="coração.gif" class="decoracao esq" alt="" />
+  <img src="estrela.gif"  class="decoracao dir" alt="" />
+  <img src="lua.gif" class="decoracao sup-dir" alt="" />
+  <img src="estrela2.gif" class="decoracao inf-esq" alt="" />
+
+  <!-- TOPO / TÍTULO -->
+  <div class="barra-topo" id="memorias">
+    <h1>💙 feliz nosso primeiro mês 💙</h1>
+    <a class="link-puzzle" href="puzzle.html">🧩 Quebra-Cabeça</a>
+    <marquee behavior="alternate" scrollamount="6">bem vinda ao nosso cantinho de memórias</marquee>
+  </div>
+
+  <!-- VÍDEO NO TOPO -->
+  <div class="video-box">
+    <h2>muhahahaha e guiriguiriguiri</h2>
+    <video controls>
+      <source src="video.mp4" type="video/mp4" />
+      Seu navegador não suporta vídeo.
+    </video>
+  </div>
+
+  <!-- POLAROID ESPALHADAS -->
+  <div class="polaroid-spread">
+    <div class="polaroid"><a href="#foto1"><img src="foto1.jpg" alt="Foto 1"></a></div>
+    <div class="polaroid"><a href="#foto2"><img src="foto2.jpg" alt="Foto 2"></a></div>
+    <div class="polaroid"><a href="#foto3"><img src="foto3.jpg" alt="Foto 3"></a></div>
+    <div class="polaroid"><a href="#foto4"><img src="foto4.jpg" alt="Foto 4"></a></div>
+    <div class="polaroid"><a href="#foto5"><img src="foto5.jpg" alt="Foto 5"></a></div>
+    <div class="polaroid"><a href="#foto6"><img src="foto6.jpg" alt="Foto 6"></a></div>
+    <div class="polaroid"><a href="#foto7"><img src="foto7.jpg" alt="Foto 7"></a></div>
+    <div class="polaroid"><a href="#foto8"><img src="foto8.jpg" alt="Foto 8"></a></div>
+    <div class="polaroid"><a href="#foto9"><img src="foto9.jpg" alt="Foto 9"></a></div>
+    <div class="polaroid"><a href="#foto10"><img src="foto10.jpg" alt="Foto 10"></a></div>
+    <div class="polaroid"><a href="#foto11"><img src="foto11.jpg" alt="Foto 11"></a></div>
+    <div class="polaroid"><a href="#foto12"><img src="foto12.jpg" alt="Foto 12"></a></div>
+    <div class="polaroid"><a href="#foto13"><img src="foto13.jpg" alt="Foto 13"></a></div>
+    <div class="polaroid"><a href="#foto14"><img src="foto14.jpg" alt="Foto 14"></a></div>
+    <div class="polaroid"><a href="#foto15"><img src="foto15.jpg" alt="Foto 15"></a></div>
+    <div class="polaroid"><a href="#foto16"><img src="foto16.jpg" alt="Foto 16"></a></div>
+    <div class="polaroid"><a href="#foto17"><img src="foto17.jpg" alt="Foto 17"></a></div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="foto1" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto1.jpg" alt="Foto 1 ampliada"></div>
+  <div id="foto2" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto2.jpg" alt="Foto 2 ampliada"></div>
+  <div id="foto3" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto3.jpg" alt="Foto 3 ampliada"></div>
+  <div id="foto4" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto4.jpg" alt="Foto 4 ampliada"></div>
+  <div id="foto5" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto5.jpg" alt="Foto 5 ampliada"></div>
+  <div id="foto6" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto6.jpg" alt="Foto 6 ampliada"></div>
+  <div id="foto7" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto7.jpg" alt="Foto 7 ampliada"></div>
+  <div id="foto8" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto8.jpg" alt="Foto 8 ampliada"></div>
+  <div id="foto9" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto9.jpg" alt="Foto 9 ampliada"></div>
+  <div id="foto10" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto10.jpg" alt="Foto 10 ampliada"></div>
+  <div id="foto11" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto11.jpg" alt="Foto 11 ampliada"></div>
+  <div id="foto12" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto12.jpg" alt="Foto 12 ampliada"></div>
+  <div id="foto13" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto13.jpg" alt="Foto 13 ampliada"></div>
+  <div id="foto14" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto14.jpg" alt="Foto 14 ampliada"></div>
+  <div id="foto15" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto15.jpg" alt="Foto 15 ampliada"></div>
+  <div id="foto16" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto16.jpg" alt="Foto 16 ampliada"></div>
+  <div id="foto17" class="lightbox"><a href="#" class="fechar">✕</a><img src="foto17.jpg" alt="Foto 17 ampliada"></div>
+
+  <!-- TEXTO DE AMOR -->
+  <div class="texto-amor" id="texto-amor">
+    Desde que te conheci, senti-me abandonado sem a tua proximidade; a tua proximidade é tudo o que sempre sonho, a única coisa. Antes de você, eu não sabia que existia um tipo de saudade que dói na alma, um sentimento de estar incompleto que só a sua ausência provoca. Sua presença não é mais um simples desejo, tornou-se o meu horizonte, o único sonho que realmente importa. Nos meus sonhos, e em muitos momentos quando estamos juntos, as fronteiras entre nós desaparecem. Somos uma só alma, um só sentir. Eu termino em você e você começa em mim. Cada palavra que escolho é uma carícia, cada frase é um abraço que anseia por te encontrar. Você é a proximidade que eu sonho, a alma que se funde à minha, o beijo que envio em palavras e a guardiã de todas as minhas portas. Obrigado por me fazer sentir um amor com essa imensidão.
+    Com todo o meu amor, para sempre seu.
+  </div>
+
+  <!-- PARTICULAS + ABRIR BAÚ + POSICIONAMENTO ALEATÓRIO DAS POLAROIDS + DRAG -->
+  <script>
+    // Partículas
+    const textoAmorEl = document.getElementById('texto-amor');
+    for(let i=0;i<40;i++){
+      const p = document.createElement('div');
+      p.classList.add('particula');
+      p.style.left = Math.random()*100 + '%';
+      p.style.top = Math.random()*100 + '%';
+      textoAmorEl.appendChild(p);
+    }
+
+    // Abrir baú
+    const telaInicial = document.getElementById('tela-inicial');
+    const bau = document.getElementById('img-bau');
+    const abreBau = document.getElementById('abre-bau');
+    abreBau.onclick = () => { bau.classList.add('abrindo'); setTimeout(()=>{ telaInicial.classList.add('oculta'); },900); }
+
+    // Posicionamento aleatório das polaroids
+    const container = document.querySelector('.polaroid-spread');
+    const fotos = container.querySelectorAll('.polaroid');
+    fotos.forEach((foto, i) => {
+      const top = Math.random() * 70;
+      const left = Math.random() * 80;
+      const rot = Math.random() * 40 - 20;
+      const z = i + 1;
+      foto.style.top = top + '%';
+      foto.style.left = left + '%';
+      foto.style.transform = `rotate(${rot}deg)`;
+      foto.style.zIndex = z;
+
+      // DRAG
+      let isDragging = false, offsetX = 0, offsetY = 0;
+
+      const startDrag = (e) => {
+        isDragging = true;
+        const rect = foto.getBoundingClientRect();
+        offsetX = (e.clientX || e.touches[0].clientX) - rect.left;
+        offsetY = (e.clientY || e.touches[0].clientY) - rect.top;
+        foto.style.cursor = 'grabbing';
+        foto.style.zIndex = 9999;
+      };
+      const drag = (e) => {
+        if(!isDragging) return;
+        e.preventDefault();
+        const x = (e.clientX || e.touches[0].clientX) - offsetX;
+        const y = (e.clientY || e.touches[0].clientY) - offsetY;
+        foto.style.left = x + 'px';
+        foto.style.top = y + 'px';
+      };
+      const endDrag = () => {
+        isDragging = false;
+        foto.style.cursor = 'grab';
+        foto.style.zIndex = i + 1;
+      };
+
+      foto.addEventListener('mousedown', startDrag);
+      foto.addEventListener('touchstart', startDrag);
+      window.addEventListener('mousemove', drag);
+      window.addEventListener('touchmove', drag);
+      window.addEventListener('mouseup', endDrag);
+      window.addEventListener('touchend', endDrag);
+    });
+  </script>
+
+  <!-- VOLTAR AO TOPO -->
+  <a href="#topo" class="topo-btn">voltar ao topo</a>
+</body>
+</html>
